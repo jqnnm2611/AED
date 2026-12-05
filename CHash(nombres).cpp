@@ -32,10 +32,12 @@ public:
     bool find(const T& v);
     bool rem(const T& v);
     void print();
+    void countCollisions();
 
 private:
     S* table;
     F hash;
+    int collisions[Z];
 };
 
 template<class T, class S, class F, int Z>
@@ -103,6 +105,18 @@ void CHashTable<T,S,F,Z>::print()
         }
 
         cout << "NULL" << endl;
+    }
+}
+
+template<class T, class S, class F, int Z>
+void CHashTable<T,S,F,Z>::countCollisions()
+{
+    for(int i = 0; i < Z; i++)
+    {
+        if(table[i].size() > 1)
+            collisions[i] = table[i].size() - 1;
+        else
+            collisions[i] = 0;
     }
 }
 
