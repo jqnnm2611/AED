@@ -1,146 +1,98 @@
 
 #include <iostream>
-#include <assert.h>
-#include <deque>
-#include <vector>
 #include <list>
+#include <vector>
+#include <deque>
 using namespace std;
 
 struct hashInt
 {
     int operator()(int v)
     {
-        return v % 7;
+        return v;
     }
 };
 
-template <class T>
-struct CNode
-{
-    CNode(T v)
-    {
-        value = v;
-        next = 0;
-    }
-
-    T value;
-    CNode<T>* next;
-};
-
-template <class T, class H, class C>
-class CHash
+template<class T, class S, class F, int Z>
+class CHashTable
 {
 public:
-    CHash(int s);
-    ~CHash();
+    CHashTable();
+    ~CHashTable();
 
-    void ins(T v);
-    bool find(T v);
-    bool rem(T v);
+    void ins(const T& v);
+    bool find(const T& v);
+    bool rem(const T& v);
     void print();
 
 private:
-    C table;
-    int size;
-    H hash;
+    S* table;
+    F hash;
 };
 
-template <class T, class H, class C>
-CHash<T,H,C>::CHash(int s)
+template<class T, class S, class F, int Z>
+CHashTable<T,S,F,Z>::CHashTable()
 {
-    size = s;
-    for(int i = 0; i < size; i++)
-        table.push_back(0);
+    table = new S[Z];
 }
 
-template <class T, class H, class C>
-void CHash<T,H,C>::ins(T v)
+template<class T, class S, class F, int Z>
+CHashTable<T,S,F,Z>::~CHashTable()
 {
-    int pos = hash(v);
-
-    typename C::iterator p = table.begin();
-
-    for(int i = 0; i < pos; i++)
-        p++;
-
-    CNode<T>* aux = new CNode<T>(v);
-    aux->next = *p;
-    *p = aux;
+    delete[] table;
 }
 
-template <class T, class H, class C>
-bool CHash<T,H,C>::find(T v)
+template<class T, class S, class F, int Z>
+void CHashTable<T,S,F,Z>::ins(const T& v)
 {
-    int pos = hash(v);
+    int pos = hash(v) % Z;
+    table[pos].push_back(v);
+}
 
-    typename C::iterator p = table.begin();
+template<class T, class S, class F, int Z>
+bool CHashTable<T,S,F,Z>::find(const T& v)
+{
+    int pos = hash(v) % Z;
 
-    for(int i = 0; i < pos; i++)
-        p++;
-
-    for(CNode<T>* q = *p; q != 0; q = q->next)
-        if(q->value == v) return true;
+    for(typename S::iterator it = table[pos].begin();
+        it != table[pos].end(); it++)
+    {
+        if(*it == v) return true;
+    }
 
     return false;
 }
 
-template <class T, class H, class C>
-bool CHash<T,H,C>::rem(T v)
+template<class T, class S, class F, int Z>
+bool CHashTable<T,S,F,Z>::rem(const T& v)
 {
-    int pos = hash(v);
+    int pos = hash(v) % Z;
 
-    typename C::iterator p = table.begin();
-
-    for(int i = 0; i < pos; i++)
-        p++;
-
-    CNode<T>** q = &(*p);
-
-    while(*q != 0)
+    for(typename S::iterator it = table[pos].begin();
+        it != table[pos].end(); it++)
     {
-        if((*q)->value == v)
+        if(*it == v)
         {
-            CNode<T>* aux = *q;
-            *q = aux->next;
-            delete aux;
+            table[pos].erase(it);
             return true;
         }
-
-        q = &((*q)->next);
     }
 
     return false;
 }
 
-template <class T, class H, class C>
-CHash<T,H,C>::~CHash()
+template<class T, class S, class F, int Z>
+void CHashTable<T,S,F,Z>::print()
 {
-    typename C::iterator p = table.begin();
-
-    while(p != table.end())
+    for(int i = 0; i < Z; i++)
     {
-        while(*p != 0)
+        cout << i << ": ";
+
+        for(typename S::iterator it = table[i].begin();
+            it != table[i].end(); it++)
         {
-            CNode<T>* aux = *p;
-            *p = (*p)->next;
-            delete aux;
+            cout << *it << " -> ";
         }
-
-        p++;
-    }
-}
-
-template <class T, class H, class C>
-void CHash<T,H,C>::print()
-{
-    int i = 0;
-
-    for(typename C::iterator p = table.begin(); p != table.end(); p++)
-    {
-        cout << i++ << ": ";
-
-        for(CNode<T>* q = *p; q != 0; q = q->next)
-            cout << q->value << " -> ";
 
         cout << "NULL" << endl;
     }
@@ -148,7 +100,7 @@ void CHash<T,H,C>::print()
 
 int main()
 {
-    CHash<int, hashInt, list<CNode<int>*>> h(7);
+    CHashTable<int, vector<int>, hashInt, 7> h;
 
     h.ins(10);
     h.ins(17);
@@ -157,16 +109,6 @@ int main()
     h.ins(12);
     h.ins(8);
 
-    cout << "Tabla hash:" << endl;
-    h.print();
-
-    cout << "\nBuscando 17: " << h.find(17) << endl;
-    cout << "Buscando 30: " << h.find(30) << endl;
-
-    cout << "\nEliminando 17: " << h.rem(17) << endl;
-    cout << "Eliminando 30: " << h.rem(30) << endl;
-
-    cout << "\nTabla despues de eliminar:" << endl;
     h.print();
 
     return 0;
